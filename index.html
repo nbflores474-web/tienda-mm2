@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MM2 · Arsenal Shop</title>
+<style>
+:root{--bg:#0b0d14;--panel:#141824;--panel2:#1b2130;--line:#2a3245;--text:#f4f6ff;--muted:#9aa5bc;--gold:#f6c85f;--purple:#bd8cff;--blue:#70c8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#292044 0,transparent 35%),var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b0d14eF;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav{max-width:1100px;margin:auto;padding:15px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:950;letter-spacing:1px;font-size:20px}.brand span{color:var(--gold)}.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:5px 8px;border-radius:20px}
+main{max-width:1100px;margin:auto;padding:28px 18px 60px}
+.hero{padding:28px 24px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(115deg,#22213a,#151a29 60%,#20283a);position:relative;overflow:hidden}
+.hero:after{content:"MM2";position:absolute;right:12px;bottom:-42px;font-size:130px;font-weight:1000;color:#ffffff08;pointer-events:none}
+.eyebrow{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:2px}.hero h1{font-size:clamp(30px,6vw,48px);line-height:1.05;margin:10px 0}.hero p{color:var(--muted);max-width:540px;margin:0}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 18px}
+input,select{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:12px 14px;border-radius:12px;font:inherit;outline:none}
+input{flex:1;min-width:180px}select{min-width:145px}
+.categories{display:flex;gap:8px;overflow:auto;padding-bottom:5px;margin-bottom:18px}
+.cat{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:9px 14px;border-radius:999px;white-space:nowrap;cursor:pointer}
+.cat.active{background:#3a2e1a;border-color:#856a31;color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.item{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:14px;transition:.2s}
+.item:hover{transform:translateY(-3px);border-color:#59627a}
+.art{height:132px;border-radius:13px;display:grid;place-items:center;background:radial-gradient(circle,#343c55,#171c2a 70%);margin-bottom:13px;overflow:hidden}
+.art svg{width:150px;height:100px;filter:drop-shadow(0 8px 8px #0008)}
+.rarity{font-size:10px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase}.godly{color:var(--purple)}.legendary{color:#ff9b69}.rare{color:var(--blue)}.common{color:#c0c8d8}
+.item h3{margin:5px 0 3px;font-size:17px}.desc{color:var(--muted);font-size:12px;min-height:18px}
+.buyrow{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:8px}
+.price{font-weight:900;color:var(--gold)}
+button{border:0;border-radius:10px;padding:9px 12px;font-weight:800;cursor:pointer;background:var(--gold);color:#211a0b}
+button.secondary{background:#293247;color:var(--text);border:1px solid var(--line)}
+.cart{margin-top:26px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.cart h2{font-size:18px;margin:0 0 10px}.cartline{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);color:var(--muted)}
+.cartfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+.notice{margin-top:18px;color:var(--muted);font-size:12px;line-height:1.5;text-align:center}
+.empty{color:var(--muted);padding:28px;text-align:center;grid-column:1/-1}
+@media(max-width:520px){.nav{padding:12px}.hero{padding:23px 18px}.cartfoot{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="nav"><div class="brand">MM2 <span>ARSENAL</span></div><div class="tag">FAN SHOP · DEMO</div></div></header>
+<main>
+<section class="hero"><div class="eyebrow">MURDER MYSTERY 2 · COLLECTION</div><h1>Encontrá tu próximo<br>favorito.</h1><p>Explorá cuchillos y pistolas inspirados en el universo de MM2. Agregá objetos a tu colección de prueba.</p></section>
+<div class="controls"><input id="search" placeholder="Buscar objeto..." aria-label="Buscar objeto"><select id="sort" aria-label="Ordenar"><option value="default">Orden: recomendado</option><option value="low">Precio: menor a mayor</option><option value="high">Precio: mayor a menor</option></select></div>
+<div class="categories" id="categories"></div>
+<section class="grid" id="grid"></section>
+<section class="cart"><h2>🛒 Tu colección de prueba</h2><div id="cartItems"><div class="cartline"><span>Todavía no agregaste objetos.</span><span>—</span></div></div><div class="cartfoot"><strong>Total: <span id="total">0</span> monedas</strong><button class="secondary" id="clear">Vaciar colección</button></div></section>
+<p class="notice">Proyecto fan-made y no oficial. Los precios son ficticios y no se realizan compras reales ni se entregan objetos dentro de Roblox. MM2 y sus marcas pertenecen a sus respectivos propietarios.</p>
+</main>
+<script>
+const items=[
+{name:"Chroma Fang",type:"Cuchillo",rarity:"Godly",price:9500,desc:"Brillo cromático",color:"#a78bfa",shape:"knife"},
+{name:"Eternal IV",type:"Cuchillo",rarity:"Godly",price:8200,desc:"Estilo legendario",color:"#f4d35e",shape:"knife"},
+{name:"Heartblade",type:"Cuchillo",rarity:"Godly",price:7800,desc:"Diseño brillante",color:"#ff78a8",shape:"heart"},
+{name:"Luger",type:"Pistola",rarity:"Godly",price:7200,desc:"Clásico de colección",color:"#d6dce8",shape:"gun"},
+{name:"Pixel",type:"Cuchillo",rarity:"Godly",price:6900,desc:"Estética retro",color:"#7dd3fc",shape:"pixel"},
+{name:"Laser",type:"Pistola",rarity:"Godly",price:6500,desc:"Acabado luminoso",color:"#fb7185",shape:"gun"},
+{name:"America",type:"Pistola",rarity:"Legendary",price:2800,desc:"Edición especial",color:"#fca5a5",shape:"gun"},
+{name:"Seer",type:"Cuchillo",rarity:"Legendary",price:2400,desc:"Tono cristalino",color:"#a5f3fc",shape:"knife"},
+{name:"Shiny",type:"Cuchillo",rarity:"Rare",price:900,desc:"Simple y brillante",color:"#fde68a",shape:"knife"},
+{name:"Copper",type:"Pistola",rarity:"Common",price:250,desc:"Diseño clásico",color:"#c08457",shape:"gun"}
+];
+let category="Todos",cart=[];
+const cats=["Todos","Cuchillo","Pistola","Godly","Legendary","Rare","Common"];
+const catBox=document.getElementById("categories");
+cats.forEach(c=>{let b=document.createElement("button");b.className="cat"+(c==="Todos"?" active":"");b.textContent=c;b.onclick=()=>{category=c;document.querySelectorAll(".cat").forEach(x=>x.classList.toggle("active",x.textContent===c));render()};catBox.appendChild(b)});
+function art(item){let c=item.color;let svg=item.shape==="heart"?`<path d="M75 77 C10 30 36 -2 75 29 C114 -2 140 30 75 77Z" fill="${c}" stroke="#fff" stroke-width="3"/>`:item.shape==="gun"?`<path d="M25 38 H115 L130 49 H86 L80 70 H62 L58 50 H25Z" fill="${c}" stroke="#fff" stroke-width="3"/><path d="M90 50 L108 50 L100 78 H85Z" fill="#59647a"/>`:`<path d="M75 8 L90 25 L82 36 L94 49 L73 92 L57 50 L68 36 L60 25Z" fill="${c}" stroke="#fff" stroke-width="3"/><path d="M73 10 L75 90" stroke="#fff" stroke-width="2" opacity=".7"/>`;
+return `<svg viewBox="0 0 150 100" role="img" aria-label="Ilustración decorativa de ${item.name}">${svg}</svg>`}
+function render(){let q=document.getElementById("search").value.toLowerCase();let arr=items.filter(x=>(category==="Todos"||x.type===category||x.rarity===category)&&x.name.toLowerCase().includes(q));let sort=document.getElementById("sort").value;if(sort==="low")arr.sort((a,b)=>a.price-b.price);if(sort==="high")arr.sort((a,b)=>b.price-a.price);
+document.getElementById("grid").innerHTML=arr.length?arr.map(x=>`<article class="item"><div class="art">${art(x)}</div><div class="rarity ${x.rarity.toLowerCase()}">${x.rarity}</div><h3>${x.name}</h3><div class="desc">${x.type} · ${x.desc}</div><div class="buyrow"><span class="price">${x.price.toLocaleString("es-AR")} 🪙</span><button onclick="addItem('${x.name}')">Agregar</button></div></article>`).join(""):`<div class="empty">No encontramos objetos con esa búsqueda.</div>`}
+function addItem(name){cart.push(name);renderCart()}
+function renderCart(){let box=document.getElementById("cartItems");if(!cart.length){box.innerHTML='<div class="cartline"><span>Todavía no agregaste objetos.</span><span>—</span></div>'}else{box.innerHTML=cart.map((n,i)=>`<div class="cartline"><span>${n}</span><button class="secondary" onclick="removeItem(${i})">Quitar</button></div>`).join("")}document.getElementById("total").textContent=cart.reduce((s,n)=>s+items.find(x=>x.name===n).price,0).toLocaleString("es-AR")}
+function removeItem(i){cart.splice(i,1);renderCart()}
+document.getElementById("clear").onclick=()=>{cart=[];renderCart()};
+document.getElementById("search").addEventListener("input",render);document.getElementById("sort").addEventListener("change",render);render();
+</script>
+</body></html>
