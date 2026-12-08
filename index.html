@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090914">
+  <title>MARKET</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#090914;--panel:#121225;--panel2:#191932;--purple:#8b5cf6;--purple2:#a78bfa;--muted:#a5a5c2;--line:#292943}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% -15%,#34205d 0,transparent 42%),var(--bg);font-family:Inter,system-ui,Arial,sans-serif;color:#f7f5ff}
+    button,input{font:inherit}.hidden{display:none!important}.wrap{width:min(1080px,92%);margin:auto}
+    header{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}
+    .logo{font-size:25px;font-weight:950;letter-spacing:4px}.logo span{color:var(--purple2)}
+    .tag{color:var(--muted);font-size:13px}
+    main{padding:52px 0 70px}.auth{width:min(440px,100%);margin:20px auto;background:#111123eF;border:1px solid var(--line);border-radius:24px;padding:30px;box-shadow:0 22px 80px #0008}
+    h1{font-size:30px;margin:0 0 8px}.sub{color:var(--muted);margin:0 0 25px;line-height:1.5}
+    label{display:block;font-size:13px;color:#d9d5ee;margin:15px 0 7px}
+    input{width:100%;padding:14px 15px;border-radius:12px;border:1px solid var(--line);background:#0b0b19;color:white;outline:none}
+    input:focus{border-color:var(--purple)}.primary{width:100%;border:0;border-radius:12px;padding:14px;background:linear-gradient(100deg,#7c3aed,#a78bfa);color:white;font-weight:800;margin-top:20px;cursor:pointer}
+    .switch{display:block;text-align:center;color:var(--purple2);background:none;border:0;margin:18px auto 0;cursor:pointer}
+    .msg{min-height:20px;color:#fca5a5;font-size:13px;margin-top:12px}.muted{color:var(--muted)}
+    .hubtop{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:30px}
+    .hubtop h1{font-size:34px}.userline{color:var(--muted);margin-top:7px}
+    .ghost{background:#191932;border:1px solid var(--line);color:white;border-radius:11px;padding:11px 15px;cursor:pointer}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+    .tile{background:linear-gradient(145deg,#191932,#111123);border:1px solid var(--line);border-radius:19px;padding:22px;min-height:150px}
+    .tile .ico{font-size:27px}.tile h3{margin:14px 0 6px}.tile p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+    .admin{margin-top:24px;border:1px solid #7652c9;background:#21183a;border-radius:18px;padding:20px}
+    .admin h2{margin:0 0 8px}.foot{text-align:center;color:#777791;font-size:12px;margin-top:42px}
+    .chat-wrap{display:grid;grid-template-columns:280px 1fr;gap:16px;margin-top:24px;min-height:420px}
+    .chat-list,.chat-room{background:#111123;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+    .chat-head{padding:16px;border-bottom:1px solid var(--line);font-weight:800}
+    .chat-users{max-height:470px;overflow:auto}
+    .chat-user{display:block;width:100%;text-align:left;padding:14px 16px;background:transparent;color:white;border:0;border-bottom:1px solid #ffffff10;cursor:pointer}
+    .chat-user:hover,.chat-user.active{background:#292044}
+    .chat-user small{display:block;color:var(--muted);margin-top:4px}
+    .chat-messages{height:310px;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+    .bubble{max-width:82%;padding:11px 14px;border-radius:14px;background:#24243d;overflow-wrap:anywhere;align-self:flex-start}
+    .bubble.mine{align-self:flex-end;background:#5936a5}
+    .bubble small{display:block;color:#d4c8ef;font-size:10px;margin-top:5px}
+    .chat-compose{display:flex;gap:9px;padding:12px;border-top:1px solid var(--line)}
+    .chat-compose input{flex:1;min-width:0}
+    .chat-compose button{margin:0;width:auto;padding:0 18px}
+    .chat-empty{color:var(--muted);padding:24px;text-align:center}
+
+    /* Tarjeta de producto estilo catálogo */
+    .product-grid{display:grid;grid-template-columns:minmax(0,1fr);max-width:640px;margin:0 auto 30px}
+    .product-card{background:#050505;border:1px solid #292929;border-radius:27px;padding:22px;overflow:hidden;box-shadow:0 12px 35px #0005}
+    .product-image-wrap{height:328px;position:relative;display:flex;align-items:center;justify-content:center;background:#292929;border-radius:27px;overflow:hidden}
+    .product-image{width:100%;height:100%;object-fit:contain;background:#fff}
+    .product-category{position:absolute;left:15px;bottom:15px;background:#111;color:#fff;border-radius:24px;padding:10px 16px;font-size:14px;font-weight:800}
+    .product-info{padding-top:20px}
+    .product-name{font-size:24px;margin:10px 0 34px;font-weight:850}
+    .product-price{font-size:36px;font-weight:950;color:#08b85a;letter-spacing:-1px;margin-bottom:40px}
+    .product-stock-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}
+    .product-stock{font-size:20px;font-weight:750;color:#aaa}
+    .product-status{display:inline-flex;align-items:center;gap:7px;background:#062716;color:#12c568;border-radius:22px;padding:9px 14px;font-size:14px;font-weight:850}
+    .status-dot{width:7px;height:7px;background:#12c568;border-radius:50%}
+    .buy-button{width:100%;border:0;border-radius:28px;padding:19px;background:#151515;color:#777;font-weight:850;font-size:17px;cursor:not-allowed}
+    @media(max-width:520px){.product-card{padding:16px;border-radius:24px}.product-image-wrap{height:300px}.product-name{font-size:22px}.product-price{font-size:33px}}
+\n    @media(max-width:700px){.chat-wrap{grid-template-columns:1fr}.chat-list{max-height:220px}.chat-users{max-height:160px}.chat-messages{height:280px}}
+    @media(max-width:520px){main{padding-top:28px}.auth{padding:23px}.hubtop h1{font-size:29px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header><div class="logo">MAR<span>KET</span></div><div class="tag">Tu espacio, a tu manera</div></header>
+    <main>
+      <section id="authView" class="auth">
+        <h1 id="authTitle">Iniciar sesión</h1>
+        <p class="sub" id="authSubtitle">Entrá a tu cuenta para continuar en MARKET.</p>
+        <form id="authForm">
+          <div id="nameField" class="hidden">
+            <label for="displayName">Nombre para mostrar</label>
+            <input id="displayName" type="text" maxlength="40" autocomplete="nickname" placeholder="Tu nombre">
+          </div>
+          <label for="email">Correo electrónico</label>
+          <input id="email" type="email" autocomplete="email" required placeholder="tunombre@email.com">
+          <label for="password">Contraseña</label>
+          <input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo 6 caracteres">
+          <button class="primary" id="submitBtn" type="submit">Entrar</button>
+          <div class="msg" id="authMessage" role="status"></div>
+        </form>
+        <button class="switch" id="toggleAuth" type="button">¿No tenés cuenta? Crear una</button>
+      </section>
+
+      <section id="hubView" class="hidden">
+        <div class="hubtop">
+          <div><h1>Bienvenido a MARKET</h1><div class="userline" id="userLine"></div></div>
+          <button class="ghost" id="logoutBtn">Cerrar sesión</button>
+        </div>
+        <section class="product-grid" aria-label="Productos">
+          <article class="product-card">
+            <div class="product-image-wrap">
+              <img class="product-image" src="data:image/jpeg;base64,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" alt="Daga decorativa Sweet de color rosa con un osito">
+              <span class="product-category">mm2</span>
+            </div>
+            <div class="product-info">
+              <h2 class="product-name">Sweet</h2>
+              <div class="product-price">$7500 ARS</div>
+              <div class="product-stock-row">
+                <span class="product-stock">Stock: 1</span>
+                <span class="product-status"><span class="status-dot"></span>Disponible</span>
+              </div>
+              <button class="buy-button" type="button" disabled aria-label="Comprar (función todavía no configurada)">Comprar</button>
+            </div>
+          </article>
+        </section>
+        <section class="chat-wrap" aria-label="Mensajes">
+          <aside class="chat-list">
+            <div class="chat-head" id="chatListTitle">Mensajes</div>
+            <div class="chat-users" id="chatUsers"><div class="chat-empty">Cargando conversaciones...</div></div>
+          </aside>
+          <section class="chat-room">
+            <div class="chat-head" id="chatRoomTitle">Chat</div>
+            <div class="chat-messages" id="chatMessages"><div class="chat-empty">Elegí una conversación para empezar.</div></div>
+            <form class="chat-compose" id="chatForm">
+              <input id="chatInput" maxlength="2000" placeholder="Escribí un mensaje..." autocomplete="off" required>
+              <button class="primary" type="submit">Enviar</button>
+            </form>
+          </section>
+        </section>
+        <section id="adminPanel" class="admin hidden">
+          <h2>Panel de administración</h2>
+          <p class="muted">Tu cuenta tiene el rol de administrador. Desde aquí podremos sumar herramientas de gestión.</p>
+        </section>
+      </section>
+      <div class="foot">MARKET · Acceso seguro con Supabase</div>
+    </main>
+  </div>
+
+<script>
+  // Configuración de tu proyecto Supabase
+  const SUPABASE_URL = "https://mxfvqcafhbmljjjyzmvw.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_3Jh_wYPMs0fqiOUEdjxOpQ_zg9xhR1M";
+
+  const { createClient } = supabase;
+  const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const authView = document.getElementById("authView");
+  const hubView = document.getElementById("hubView");
+  const authForm = document.getElementById("authForm");
+  const authTitle = document.getElementById("authTitle");
+  const authSubtitle = document.getElementById("authSubtitle");
+  const nameField = document.getElementById("nameField");
+  const submitBtn = document.getElementById("submitBtn");
+  const toggleAuth = document.getElementById("toggleAuth");
+  const authMessage = document.getElementById("authMessage");
+  let isSignUp = false;
+
+  function showMessage(message, isError = true) {
+    authMessage.textContent = message;
+    authMessage.style.color = isError ? "#fca5a5" : "#86efac";
+  }
+
+  function setMode(signUp) {
+    isSignUp = signUp;
+    authTitle.textContent = signUp ? "Crear cuenta" : "Iniciar sesión";
+    authSubtitle.textContent = signUp ? "Registrate para entrar a MARKET." : "Entrá a tu cuenta para continuar en MARKET.";
+    nameField.classList.toggle("hidden", !signUp);
+    submitBtn.textContent = signUp ? "Crear cuenta" : "Entrar";
+    toggleAuth.textContent = signUp ? "¿Ya tenés cuenta? Iniciar sesión" : "¿No tenés cuenta? Crear una";
+    document.getElementById("password").autocomplete = signUp ? "new-password" : "current-password";
+    showMessage("");
+  }
+
+  toggleAuth.addEventListener("click", () => setMode(!isSignUp));
+
+  authForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Un momento...";
+    showMessage("");
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const displayName = document.getElementById("displayName").value.trim();
+
+    try {
+      if (isSignUp) {
+        const { data, error } = await db.auth.signUp({
+          email, password,
+          options: { data: { display_name: displayName || "Usuario" } }
+        });
+        if (error) throw error;
+        if (data.session) {
+          showMessage("¡Cuenta creada!", false);
+          await showHub(data.user);
+        } else {
+          showMessage("Cuenta creada. Revisá tu correo para confirmar el registro.", false);
+        }
+      } else {
+        const { data, error } = await db.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        await showHub(data.user);
+      }
+    } catch (error) {
+      showMessage(error.message || "No se pudo completar la operación.");
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = isSignUp ? "Crear cuenta" : "Entrar";
+    }
+  });
+
+  async function showHub(user) {
+    if (!user) return;
+    authView.classList.add("hidden");
+    hubView.classList.remove("hidden");
+    document.getElementById("userLine").textContent = user.user_metadata?.display_name || user.email || "Usuario";
+    document.getElementById("adminPanel").classList.add("hidden");
+
+    const { data: profile, error } = await db
+      .from("profiles")
+      .select("display_name, role")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (!error && profile?.role === "admin") {
+      document.getElementById("adminPanel").classList.remove("hidden");
+    }
+    if (!error && profile?.display_name) {
+      document.getElementById("userLine").textContent = profile.display_name;
+    }
+  }
+
+  document.getElementById("logoutBtn").addEventListener("click", async () => {
+    const { error } = await db.auth.signOut();
+    if (error) {
+      alert(error.message);
+      return;
+    }
+    hubView.classList.add("hidden");
+    authView.classList.remove("hidden");
+    authForm.reset();
+    setMode(false);
+  });
+
+  let currentUser = null;
+  let currentConversationId = null;
+  let messageChannel = null;
+  let conversationChannel = null;
+
+  function escapeText(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    })[ch]);
+  }
+
+  async function getOrCreateConversation() {
+    const { data: existing, error: findError } = await db
+      .from("conversations").select("id").eq("user_id", currentUser.id).maybeSingle();
+    if (findError) throw findError;
+    if (existing) return existing.id;
+    const { data, error } = await db.from("conversations")
+      .insert({ user_id: currentUser.id }).select("id").single();
+    if (error) throw error;
+    return data.id;
+  }
+
+  async function loadConversationList() {
+    const list = document.getElementById("chatUsers");
+    const isAdmin = document.getElementById("adminPanel").classList.contains("hidden") === false;
+    document.getElementById("chatListTitle").textContent = isAdmin ? "Mensajes recibidos" : "Tu conversación";
+    let query = db.from("conversations")
+      .select("id,user_id,updated_at,profiles!conversations_user_id_fkey(display_name)")
+      .order("updated_at", { ascending: false });
+    if (!isAdmin) query = query.eq("user_id", currentUser.id);
+    const { data, error } = await query;
+    if (error) {
+      list.innerHTML = '<div class="chat-empty">No se pudieron cargar los chats. Revisá que hayas ejecutado el SQL completo.</div>';
+      return;
+    }
+    if (!data?.length) {
+      list.innerHTML = '<div class="chat-empty">Todavía no hay mensajes.</div>';
+      return;
+    }
+    list.innerHTML = data.map(c => {
+      const label = isAdmin ? (c.profiles?.display_name || "Usuario") : "Soporte MARKET";
+      return `<button class="chat-user ${c.id === currentConversationId ? "active" : ""}" data-id="${escapeText(c.id)}">${escapeText(label)}<small>${isAdmin ? "Abrir conversación" : "Chat con administración"}</small></button>`;
+    }).join("");
+    list.querySelectorAll("[data-id]").forEach(btn => btn.addEventListener("click", () => openConversation(btn.dataset.id, btn.textContent.trim())));
+  }
+
+  async function loadMessages(conversationId) {
+    const box = document.getElementById("chatMessages");
+    const { data, error } = await db.from("messages")
+      .select("id,sender_id,body,created_at").eq("conversation_id", conversationId)
+      .order("created_at", { ascending: true });
+    if (error) {
+      box.innerHTML = '<div class="chat-empty">No se pudieron cargar los mensajes.</div>';
+      return;
+    }
+    box.innerHTML = data.length ? data.map(m =>
+      `<div class="bubble ${m.sender_id === currentUser.id ? "mine" : ""}">${escapeText(m.body)}<small>${new Date(m.created_at).toLocaleString("es-AR")}</small></div>`
+    ).join("") : '<div class="chat-empty">Todavía no hay mensajes. ¡Saludá para comenzar!</div>';
+    box.scrollTop = box.scrollHeight;
+  }
+
+  async function openConversation(id, title) {
+    currentConversationId = id;
+    document.getElementById("chatRoomTitle").textContent = title || "Conversación";
+    await loadMessages(id);
+    await loadConversationList();
+    if (messageChannel) await db.removeChannel(messageChannel);
+    messageChannel = db.channel("messages-" + id)
+      .on("postgres_changes", { event: "*", schema: "public", table: "messages", filter: "conversation_id=eq." + id },
+        () => loadMessages(id))
+      .subscribe();
+  }
+
+  document.getElementById("chatForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const input = document.getElementById("chatInput");
+    const body = input.value.trim();
+    if (!body || !currentConversationId || !currentUser) return;
+    const sendButton = event.submitter;
+    if (sendButton) sendButton.disabled = true;
+    const { error } = await db.from("messages").insert({
+      conversation_id: currentConversationId, sender_id: currentUser.id, body
+    });
+    if (sendButton) sendButton.disabled = false;
+    if (error) { alert("No se pudo enviar: " + error.message); return; }
+    input.value = "";
+    await loadMessages(currentConversationId);
+  });
+
+  const originalShowHub = showHub;
+  showHub = async function(user) {
+    currentUser = user;
+    await originalShowHub(user);
+    try {
+      const { data: profile } = await db.from("profiles").select("role").eq("id", user.id).maybeSingle();
+      const isAdmin = profile?.role === "admin";
+      if (!isAdmin) currentConversationId = await getOrCreateConversation();
+      await loadConversationList();
+      if (!isAdmin && currentConversationId) await openConversation(currentConversationId, "Soporte MARKET");
+      if (isAdmin) {
+        document.getElementById("chatRoomTitle").textContent = "Elegí un usuario";
+        document.getElementById("chatMessages").innerHTML = '<div class="chat-empty">Seleccioná una conversación de la lista.</div>';
+      }
+    } catch (e) {
+      document.getElementById("chatUsers").innerHTML = '<div class="chat-empty">Chat sin configurar. Ejecutá el SQL nuevo en Supabase.</div>';
+    }
+  };
+
+  db.auth.getSession().then(({ data }) => {
+    if (data.session?.user) showHub(data.session.user);
+  });
+
+  db.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT") {
+      hubView.classList.add("hidden");
+      authView.classList.remove("hidden");
+    }
+  });
+</script>
+</body>
+</html>
