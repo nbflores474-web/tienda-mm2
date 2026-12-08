@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+<title>MARKET · Tienda MM2</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#080808;--panel:#121212;--panel2:#1c1c1c;--line:#292929;--muted:#a5a5a5;--green:#08b85a;--purple:#9b72ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f7f7;font-family:Inter,system-ui,Arial,sans-serif}button,input{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+.wrap{width:min(1120px,94%);margin:auto}header{height:70px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12;position:sticky;top:0;background:#080808ed;backdrop-filter:blur(14px);z-index:5}
+.logo{font-size:24px;font-weight:950;letter-spacing:3px}.logo span{color:var(--green)}.tag{font-size:12px;color:var(--muted)}
+main{padding:24px 0 100px}.auth{width:min(440px,100%);margin:45px auto;background:#111;border:1px solid var(--line);border-radius:24px;padding:27px}
+h1{font-size:27px;margin:0 0 8px}.sub{color:var(--muted);margin:0 0 24px;line-height:1.5}
+label{display:block;font-size:13px;margin:15px 0 7px;color:#ddd}input{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:#090909;color:white;outline:none}input:focus{border-color:var(--green)}
+.primary{width:100%;border:0;border-radius:12px;padding:14px;background:var(--green);color:#001b0c;font-weight:900;margin-top:18px}.switch{display:block;background:none;border:0;color:#8debb5;margin:18px auto 0}.msg{min-height:20px;color:#ffaaaa;font-size:13px;margin-top:12px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:5px 0 20px}.welcome{font-size:22px;font-weight:900}.userline{font-size:13px;color:var(--muted);margin-top:4px}
+.search{position:relative;margin:18px 0 22px}.search input{padding-left:44px;border-radius:16px;background:#151515}.search span{position:absolute;left:15px;top:12px;font-size:19px;color:#aaa}
+.section-title{font-size:20px;font-weight:900;margin:18px 0}.product-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.product-card{background:#050505;border:1px solid #292929;border-radius:22px;padding:12px;overflow:hidden;min-width:0}
+.product-image-wrap{height:220px;position:relative;display:flex;align-items:center;justify-content:center;background:#292929;border-radius:16px;overflow:hidden}
+.product-image{width:100%;height:100%;object-fit:contain;background:#fff}.product-category{position:absolute;left:10px;bottom:10px;background:#111;color:#fff;border-radius:20px;padding:7px 12px;font-size:12px;font-weight:800}
+.product-name{font-size:19px;margin:15px 0 8px;font-weight:900}.product-price{font-size:24px;font-weight:950;color:var(--green);margin:0 0 16px}
+.stockrow{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:14px}.stock{font-size:14px;color:#aaa;font-weight:750}.available{background:#062716;color:#12c568;border-radius:20px;padding:6px 9px;font-size:11px;font-weight:900}
+.buy{width:100%;border:0;border-radius:24px;padding:13px;background:#171717;color:white;font-weight:900}.buy:active{background:#252525}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:8;background:#101010f2;backdrop-filter:blur(14px);border-top:1px solid #292929;display:flex;justify-content:center;padding:9px max(10px,env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom));}
+.nav-inner{width:min(600px,100%);display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.nav-btn{border:0;background:transparent;color:#999;padding:8px 4px;border-radius:14px;font-size:12px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:4px;transition:.2s}.nav-btn .ico{width:22px;height:22px;display:block}.nav-btn .ico svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.nav-btn.active{color:#fff;background:#252525}
+.panel{background:#111;border:1px solid var(--line);border-radius:18px;overflow:hidden}.panel-head{padding:16px;border-bottom:1px solid var(--line);font-weight:900;display:flex;justify-content:space-between;align-items:center}
+.chat-layout{display:grid;grid-template-columns:300px 1fr;gap:14px;min-height:480px}.chat-list{max-height:600px;overflow:auto}.chat-user{width:100%;border:0;border-bottom:1px solid #ffffff10;background:transparent;color:white;text-align:left;padding:15px;display:flex;gap:11px;align-items:center}.chat-user.active,.chat-user:hover{background:#202020}.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(145deg,#244c3b,#153126);display:grid;place-items:center;font-weight:900;color:#a1f5c3;flex:none}.chat-user small{display:block;color:#999;margin-top:4px;font-size:11px}.empty{padding:28px 15px;text-align:center;color:#999;font-size:14px}
+.chat-panel{display:flex;flex-direction:column;min-width:0}.chat-panel .panel-head{background:#111;min-height:60px}.chat-messages{height:360px;overflow:auto;padding:18px 16px;display:flex;flex-direction:column;gap:12px;background:radial-gradient(ellipse at top,#19151f 0%,#0c0c0f 58%)}.bubble{max-width:82%;padding:12px 15px;border-radius:19px 19px 19px 5px;background:#28282d;align-self:flex-start;overflow-wrap:anywhere;line-height:1.4;box-shadow:0 4px 14px #0003}.bubble.mine{align-self:flex-end;border-radius:19px 19px 5px 19px;background:linear-gradient(135deg,#7c3aed,#a12c91);color:white}.bubble small{display:block;font-size:10px;color:#d2cbd8;margin-top:6px;opacity:.8}.typing-row{min-height:36px;padding:0 16px 8px;background:#0c0c0f;color:#aaa;font-size:12px;display:flex;align-items:center;gap:9px}.typing-dots{display:inline-flex;align-items:center;gap:4px;background:#28282d;border-radius:15px;padding:9px 12px}.typing-dots i{width:5px;height:5px;border-radius:50%;background:#ddd;display:block;animation:dotHop .9s infinite ease-in-out}.typing-dots i:nth-child(2){animation-delay:.15s}.typing-dots i:nth-child(3){animation-delay:.3s}@keyframes dotHop{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-5px);opacity:1}}
+.chat-compose{display:flex;gap:9px;padding:12px;border-top:1px solid #29252f;background:#111}.chat-compose input{flex:1;min-width:0;border:1px solid #34313a;border-radius:24px;background:#1c1b20;padding:13px 17px}.chat-compose button{width:46px;height:46px;border:0;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#d946a5);color:white;font-weight:900;display:grid;place-items:center;font-size:19px}
+.profile-card{padding:20px}.profile-email{color:#aaa;overflow-wrap:anywhere;margin:8px 0 18px}.ghost{background:#1d1d1d;border:1px solid var(--line);color:white;border-radius:12px;padding:12px 15px;font-weight:800}
+
+.notice{font-size:12px;color:#888;line-height:1.5;margin-top:15px}
+@media(min-width:760px){.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.product-image-wrap{height:245px}}
+@media(max-width:650px){main{padding-top:18px}.chat-layout{grid-template-columns:1fr}.chat-list{max-height:230px}.chat-messages{height:330px}.product-image-wrap{height:180px}.product-card{padding:9px}.product-name{font-size:17px}.product-price{font-size:21px}}
+@media(max-width:360px){.product-grid{gap:9px}.product-image-wrap{height:150px}.product-price{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo">MAR<span>KET</span></div><div class="tag">Tienda MM2</div></header>
+<main>
+<section id="authView" class="auth">
+<h1 id="authTitle">Iniciar sesión</h1><p class="sub" id="authSubtitle">Entrá a tu cuenta para comprar en MARKET.</p>
+<form id="authForm">
+<div id="nameField" class="hidden"><label for="displayName">Nombre para mostrar</label><input id="displayName" maxlength="40" placeholder="Tu nombre"></div>
+<label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="email" required placeholder="tunombre@email.com">
+<label for="password">Contraseña</label><input id="password" type="password" minlength="6" required placeholder="Mínimo 6 caracteres">
+<button class="primary" id="submitBtn">Entrar</button><div class="msg" id="authMessage"></div>
+</form><button class="switch" id="toggleAuth" type="button">¿No tenés cuenta? Crear una</button>
+</section>
+
+<section id="appView" class="hidden">
+<div class="topline"><div><div class="welcome" id="welcomeTitle">Tienda</div><div class="userline" id="userLine"></div></div><button class="ghost" id="logoutBtn">Salir</button></div>
+
+<section id="homePage">
+<div class="search"><span>⌕</span><input id="searchInput" placeholder="Buscar armas..." autocomplete="off"></div>
+<div class="section-title">Catálogo de armas</div>
+<div class="product-grid" id="productGrid">
+<article class="product-card" data-product="Sweet">
+<div class="product-image-wrap"><img class="product-image" src="data:image/jpeg;base64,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" alt="Arma Sweet rosa"><span class="product-category">MM2</span></div>
+<div class="product-name">Sweet</div><div class="product-price">$7500 ARS</div>
+<div class="stockrow"><span class="stock">Stock: 1</span><span class="available">Disponible</span></div>
+<button class="buy" data-buy="Sweet">Comprar</button>
+</article>
+</div>
+<div class="notice">¿Querés agregar más armas? Se pueden incorporar al catálogo con sus imágenes, precios y stock.</div>
+</section>
+
+<section id="messagesPage" class="hidden">
+<div class="section-title" id="messagesHeading">Mensajes</div>
+<div class="chat-layout">
+<aside class="panel"><div class="panel-head" id="chatListHeading">Conversaciones</div><div class="chat-list" id="chatList"><div class="empty">Cargando chats...</div></div></aside>
+<section class="panel chat-panel"><div class="panel-head" id="chatTitle"><span>Elegí una conversación</span></div><div class="chat-messages" id="chatMessages"><div class="empty">Tus conversaciones aparecerán acá.</div></div><div class="typing-row hidden" id="typingRow"><span class="typing-dots"><i></i><i></i><i></i></span><span>Está escribiendo...</span></div>
+<form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="2000" placeholder="Escribí un mensaje..." autocomplete="off" required><button type="submit" aria-label="Enviar mensaje" title="Enviar">➤</button></form></section>
+</div>
+</section>
+
+<section id="profilePage" class="hidden">
+<div class="section-title">Mi perfil</div><div class="panel profile-card"><div class="avatar" id="profileAvatar">U</div><h2 id="profileName">Usuario</h2><div class="profile-email" id="profileEmail"></div><div id="profileRole" class="notice"></div><div style="margin:18px 0 12px"><button class="ghost" id="enablePushBtn" type="button" style="width:100%">🔔 Activar notificaciones</button><div class="notice" id="pushStatus">Recibí avisos de mensajes nuevos aunque MARKET esté cerrado.</div></div><button class="ghost" id="profileLogout">Cerrar sesión</button></div>
+</section>
+</section>
+</main>
+</div>
+
+<nav id="bottomNav" class="bottom-nav hidden" aria-label="Navegación principal"><div class="nav-inner">
+<button class="nav-btn active" data-page="home"><span class="ico"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span>Inicio</button>
+<button class="nav-btn" data-page="messages"><span class="ico"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg></span>Mensajes</button>
+<button class="nav-btn" data-page="profile"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Mi perfil</button>
+</div></nav>
+
+<script>
+const SUPABASE_URL = "https://mxfvqcafhbmljjjyzmvw.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_3Jh_wYPMs0fqiOUEdjxOpQ_zg9xhR1M";
+const { createClient } = supabase;
+const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const ADMIN_EMAILS = ["nbflores474@gmail.com","solfloressanchez367@gmail.com"];
+let currentUser=null, admins=[], isAdmin=false, activeConversation=null, activeChatType="buyer", pendingProduct=null, messageChannel=null, typingChannel=null, typingTimer=null;
+let conversations=[], authGeneration=0;
+
+const $ = id => document.getElementById(id);
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function authMsg(s,ok=false){$("authMessage").textContent=s;$("authMessage").style.color=ok?"#86efac":"#fca5a5";}
+let signup=false;
+$("toggleAuth").onclick=()=>{signup=!signup;$("authTitle").textContent=signup?"Crear cuenta":"Iniciar sesión";$("authSubtitle").textContent=signup?"Registrate para entrar a MARKET.":"Entrá a tu cuenta para comprar en MARKET.";$("nameField").classList.toggle("hidden",!signup);$("submitBtn").textContent=signup?"Crear cuenta":"Entrar";$("toggleAuth").textContent=signup?"¿Ya tenés cuenta? Iniciar sesión":"¿No tenés cuenta? Crear una";authMsg("");};
+$("authForm").addEventListener("submit",async e=>{e.preventDefault();$("submitBtn").disabled=true;authMsg("");let email=$("email").value.trim(),password=$("password").value;try{
+ if(signup){let {data,error}=await db.auth.signUp({email,password,options:{data:{display_name:$("displayName").value.trim()||"Usuario"}}});if(error)throw error;if(data.session)await enterApp(data.user);else authMsg("Cuenta creada. Revisá tu correo para confirmar el registro.",true);}
+ else{let {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;await enterApp(data.user);}
+}catch(err){authMsg(err.message||"No se pudo iniciar sesión.");}finally{$("submitBtn").disabled=false;$("submitBtn").textContent=signup?"Crear cuenta":"Entrar";}});
+async function cleanupAccountView(){
+ authGeneration++;
+ if(messageChannel){await db.removeChannel(messageChannel);messageChannel=null;}
+ if(typingChannel){await db.removeChannel(typingChannel);typingChannel=null;}
+ clearTimeout(typingTimer);activeConversation=null;activeChatType="buyer";conversations=[];admins=[];isAdmin=false;
+ $("chatList").innerHTML='<div class="empty">Cargando chats...</div>';
+ $("chatMessages").innerHTML='<div class="empty">Elegí una conversación.</div>';
+ $("chatTitle").textContent="Elegí una conversación";$("typingRow").classList.add("hidden");$("chatInput").value="";
+}
+async function enterApp(user){
+ if(currentUser?.id!==user.id)await cleanupAccountView();
+ const generation=authGeneration;currentUser=user;
+ $("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("bottomNav").classList.remove("hidden");
+ let display=user.user_metadata?.display_name||user.email.split("@")[0];$("userLine").textContent=user.email;$("welcomeTitle").textContent="Hola, "+display;$("profileName").textContent=display;$("profileEmail").textContent=user.email;$("profileAvatar").textContent=(display[0]||"U").toUpperCase();
+ try{
+  let {data,error}=await db.rpc("market_list_admins");if(error)throw error;if(generation!==authGeneration||currentUser?.id!==user.id)return;
+  admins=data||[];isAdmin=admins.some(a=>a.id===user.id);
+  $("profileRole").textContent=isAdmin?"Administrador de MARKET":"Cuenta de comprador";
+  $("messagesHeading").textContent=isAdmin?"Mensajes de MARKET":"Mis conversaciones";
+  $("chatListHeading").textContent=isAdmin?"Chat de equipo y compradores":"Chats con administración";
+  document.querySelectorAll("[data-buy]").forEach(b=>b.classList.toggle("hidden",isAdmin));
+  await loadConversations();
+ }catch(err){$("chatList").innerHTML='<div class="empty">No se pudo cargar el sistema de chats. Revisá el SQL de Supabase.</div>';$ ("profileRole").textContent="Chat pendiente de configurar";console.error(err);}
+ showPage("home");
+}
+function showPage(page){["home","messages","profile"].forEach(p=>$(p+"Page").classList.toggle("hidden",p!==page));document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));}
+document.querySelectorAll(".nav-btn").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+$("logoutBtn").onclick=$("profileLogout").onclick=async()=>{await db.auth.signOut();await cleanupAccountView();currentUser=null;$("appView").classList.add("hidden");$("bottomNav").classList.add("hidden");$("authView").classList.remove("hidden");$("authForm").reset();};
+$("searchInput").addEventListener("input",e=>{let q=e.target.value.toLowerCase();document.querySelectorAll(".product-card").forEach(c=>c.classList.toggle("hidden",!c.dataset.product.toLowerCase().includes(q)));});
+
+document.addEventListener('click',e=>{let btn=e.target.closest("[data-buy]");if(btn){if(isAdmin)return;pendingProduct=btn.dataset.buy;startPurchaseChat();}});
+async function startPurchaseChat(){if(!currentUser||isAdmin)return;try{
+ if(!admins.length)throw new Error("No se encontraron las cuentas administradoras.");
+ // Una sola conversación de atención: los dos administradores pueden verla y responder.
+ const teamAdminId=admins[0].id;
+ let {data:existing,error:findErr}=await db.from("market_conversations").select("*").eq("buyer_id",currentUser.id).eq("admin_id",teamAdminId).eq("product_name",pendingProduct).maybeSingle();if(findErr)throw findErr;
+ let conv=existing;if(!conv){let {data,error}=await db.from("market_conversations").insert({buyer_id:currentUser.id,buyer_email:currentUser.email,admin_id:teamAdminId,product_name:pendingProduct}).select().single();if(error)throw error;conv=data;}
+ await loadConversations();await openConversation(conv.id);showPage("messages");
+ }catch(err){alert("No se pudo iniciar el chat: "+err.message);}}
+
+async function loadConversations(){
+ if(!currentUser)return;
+ let query=db.from("market_conversations").select("*").order("updated_at",{ascending:false});
+ query=isAdmin?query:query.eq("buyer_id",currentUser.id);
+ let {data,error}=await query;if(error)throw error;conversations=data||[];
+ let list=$("chatList");
+ let groupButton=isAdmin?'<button class="chat-user" id="adminGroupOpen"><span class="avatar">👥</span><span><strong>Administradores</strong><small>Chat privado de Nahuel y Sol</small></span></button>':'';
+ let convHtml=conversations.map(c=>{let other=isAdmin?(c.buyer_name||c.buyer_email||"Comprador"):("Administración");return `<button class="chat-user ${activeChatType==="buyer"&&activeConversation===c.id?"active":""}" data-conv="${safe(c.id)}"><span class="avatar">${safe((other[0]||"U").toUpperCase())}</span><span><strong>${safe(other)}</strong><small>${safe(c.product_name)} · Atención de compra</small></span></button>`;}).join("");
+ list.innerHTML=groupButton+(convHtml||'<div class="empty">'+(isAdmin?"Todavía no hay consultas de compradores.":"Todavía no tenés chats. Tocá Comprar en un arma para iniciar uno.")+'</div>');
+ if(isAdmin&&$("adminGroupOpen"))$("adminGroupOpen").onclick=()=>openAdminGroup();
+ list.querySelectorAll("[data-conv]").forEach(b=>b.onclick=()=>openConversation(b.dataset.conv));
+}
+async function stopChatChannels(){if(messageChannel){await db.removeChannel(messageChannel);messageChannel=null;}if(typingChannel){await db.removeChannel(typingChannel);typingChannel=null;}clearTimeout(typingTimer);}
+async function openAdminGroup(){
+ if(!isAdmin)return;await stopChatChannels();activeChatType="group";activeConversation="admins-group";$("typingRow").classList.add("hidden");$("chatTitle").textContent="Administradores · Chat privado";
+ await loadAdminGroupMessages();await loadConversations();
+ messageChannel=db.channel("market-admin-group").on("postgres_changes",{event:"*",schema:"public",table:"market_admin_group_messages"},()=>loadAdminGroupMessages()).subscribe();
+}
+async function loadAdminGroupMessages(){
+ const {data,error}=await db.from("market_admin_group_messages").select("*").order("created_at",{ascending:true});
+ if(error){$("chatMessages").innerHTML='<div class="empty">No se pudo cargar el chat grupal. Ejecutá el SQL de MARKET para el grupo de administradores.</div>';console.error(error);return;}
+ $("chatMessages").innerHTML=data.length?data.map(m=>{const who=m.sender_id===currentUser.id?"Vos":(admins.find(a=>a.id===m.sender_id)?.display_name||"Administrador");return `<div class="bubble ${m.sender_id===currentUser.id?"mine":""}">${m.sender_id===currentUser.id?"":`<strong style="font-size:11px;display:block;margin-bottom:4px">${safe(who)}</strong>`}${safe(m.body)}<small>${new Date(m.created_at).toLocaleString("es-AR")}</small></div>`;}).join(""):'<div class="empty">Este es el chat privado de ustedes dos. ¡Pueden hablar acá!</div>';
+ $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+}
+async function openConversation(id){
+ await stopChatChannels();activeChatType="buyer";activeConversation=id;$("typingRow").classList.add("hidden");
+ let c=conversations.find(x=>x.id===id);if(!c){let {data,error}=await db.from("market_conversations").select("*").eq("id",id).single();if(error)throw error;c=data;}
+ let other=isAdmin?(c.buyer_name||c.buyer_email||"Comprador"):"Administración";$("chatTitle").textContent=other+" · "+c.product_name;
+ await loadMessages(id);await loadConversations();
+ messageChannel=db.channel("market-chat-"+id).on("postgres_changes",{event:"*",schema:"public",table:"market_messages",filter:"conversation_id=eq."+id},()=>loadMessages(id)).subscribe();
+ typingChannel=db.channel("market-typing-"+id,{config:{presence:{key:currentUser.id}}});
+ typingChannel.on("presence",{event:"sync"},()=>{const state=typingChannel.presenceState();const someone=Object.values(state).flat().some(p=>p.user_id!==currentUser.id&&p.typing===true);$("typingRow").classList.toggle("hidden",!someone);});
+ typingChannel.subscribe(async status=>{if(status==="SUBSCRIBED")await typingChannel.track({user_id:currentUser.id,typing:false});});
+}
+
+async function loadMessages(id){const ownerId=currentUser?.id;let {data,error}=await db.from("market_messages").select("*").eq("conversation_id",id).order("created_at",{ascending:true});if(ownerId!==currentUser?.id||id!==activeConversation||activeChatType!=="buyer")return;if(error){$("chatMessages").innerHTML='<div class="empty">No se pudieron cargar los mensajes.</div>';return;}
+ $("chatMessages").innerHTML=data.length?data.map(m=>`<div class="bubble ${m.sender_id===currentUser.id?"mine":""}">${safe(m.body)}<small>${new Date(m.created_at).toLocaleString("es-AR")}</small></div>`).join(""):'<div class="empty">Todavía no hay mensajes. ¡Saludá para comenzar!</div>';$("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+}
+async function setTyping(value){if(!typingChannel)return;try{await typingChannel.track({user_id:currentUser.id,typing:value});}catch(e){console.debug("Typing status:",e.message);}}
+$("chatInput").addEventListener("input",()=>{if(!activeConversation||activeChatType!=="buyer")return;setTyping(true);clearTimeout(typingTimer);typingTimer=setTimeout(()=>setTyping(false),1100);});
+$("chatForm").addEventListener("submit",async e=>{e.preventDefault();let body=$("chatInput").value.trim();if(!body||!activeConversation)return;clearTimeout(typingTimer);if(activeChatType==="buyer")setTyping(false);let btn=e.submitter;btn.disabled=true;
+ let result=activeChatType==="group"?await db.from("market_admin_group_messages").insert({sender_id:currentUser.id,body}).select("id").single():await db.from("market_messages").insert({conversation_id:activeConversation,sender_id:currentUser.id,body}).select("id").single();
+ btn.disabled=false;if(result.error){alert("No se pudo enviar: "+result.error.message);return;}
+ if(activeChatType==="buyer")db.functions.invoke("notify-message",{body:{conversation_id:activeConversation,message_id:result.data.id}}).then(({error})=>{if(error)console.warn("No se pudo enviar la notificación push:",error);});
+ $("chatInput").value="";if(activeChatType==="group")await loadAdminGroupMessages();else await loadMessages(activeConversation);
+});
+// NOTIFICACIONES PUSH: se activan manualmente desde Mi perfil.
+const VAPID_PUBLIC_KEY = "BN8Ps6f6wmIsNpWNcD2qbBBLOYxILY6o9ZNIiw7BPAaSG8RqbAdJiCkudOfeCfj2RzP1Upg80iBE8n7HFtwH_To";
+function urlBase64ToUint8Array(base64String){const padding="=".repeat((4-base64String.length%4)%4);const base64=(base64String+padding).replace(/-/g,"+").replace(/_/g,"/");const raw=atob(base64);return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));}
+async function enablePushNotifications(){
+ const status=$("pushStatus"),btn=$("enablePushBtn");
+ if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){status.textContent="Este navegador no admite notificaciones push. Probá con Chrome actualizado.";return;}
+ if(!window.isSecureContext){status.textContent="Las notificaciones necesitan una conexión HTTPS.";return;}
+ btn.disabled=true;btn.textContent="Activando...";
+ try{
+  const permission=await Notification.requestPermission();
+  if(permission!=="granted"){status.textContent="No se concedió permiso. Podés habilitarlo desde los ajustes del sitio en Chrome.";return;}
+  const registration=await navigator.serviceWorker.register("./service-worker.js",{scope:"./"});
+  await navigator.serviceWorker.ready;
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(VAPID_PUBLIC_KEY)});
+  const json=subscription.toJSON();
+  const {error}=await db.from("market_push_subscriptions").upsert({user_id:currentUser.id,endpoint:json.endpoint,p256dh:json.keys.p256dh,auth:json.keys.auth},{onConflict:"endpoint"});
+  if(error)throw error;
+  status.textContent="¡Notificaciones activadas! Te avisaremos cuando llegue un mensaje nuevo.";
+  btn.textContent="✓ Notificaciones activadas";
+ }catch(err){console.error("Push setup:",err);status.textContent="No se pudieron activar: "+(err.message||"error de configuración");}
+ finally{btn.disabled=false;if(btn.textContent==="Activando...")btn.textContent="🔔 Activar notificaciones";}
+}
+$("enablePushBtn").addEventListener("click",enablePushNotifications);
+db.auth.getSession().then(({data})=>{if(data.session?.user)enterApp(data.session.user);});
+db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){cleanupAccountView();currentUser=null;$("appView").classList.add("hidden");$("bottomNav").classList.add("hidden");$("authView").classList.remove("hidden");document.querySelectorAll("[data-buy]").forEach(b=>b.classList.remove("hidden"));}});
+</script>
+</body>
+</html>
